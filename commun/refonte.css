@@ -1,0 +1,63 @@
+/* Le Chronographe LÀ — nouvelle charte (28 nov. 2026)
+   La sphère disparaît partout ; le texte prend toute sa place.
+   Fond blanc, noir d'encre, rouge brique pour l'heure et les actions.
+   Spectral pour les mots/fragments/extraits ; EB Garamond pour la signature,
+   les définitions et les crédits (déjà la police de commun.css, donc inchangée
+   pour ces éléments-là : il suffit de réserver Spectral au contenu).
+   Chargé APRÈS commun.css et objet.css : ce fichier a le dernier mot. */
+
+/* Même graisse que la phrase d'ouverture d'editionsla.com : Spectral 400 (romain + italique). */
+@font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url(polices/Spectral-Regular.woff2) format("woff2")}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:400;font-display:swap;src:url(polices/Spectral-Italic.woff2) format("woff2")}
+
+:root{--papier:#FFFFFF;--ivoire:#FFFFFF;--encre:#1C1B19;--brique:#A3412B;--gris:#5B554C;--trait:#E3DED5}
+body{background:#FFFFFF}
+
+/* La sphère disparaît partout : le texte prend toute sa place. On ne touche pas
+   au balisage (adresses des instants partagés inchangées), on la retire à l'écran. */
+.sphere{display:none!important}
+
+/* L'heure : rouge brique, graisse normale, posée au-dessus du texte. */
+.heure{color:var(--brique)!important;font-weight:400}
+
+/* Le mot, le fragment, l'extrait : police Spectral. La définition, les crédits,
+   la signature et les libellés restent en EB Garamond (hérité de commun.css). */
+.phrase .mot .forme,.phrase .fragment .texte{font-family:"Spectral",var(--serif);font-weight:400}
+
+/* Boutons et liens d'action en rouge brique, comme le reste de l'identité. */
+.liens button,.recu .principal,.recu .secondaire,.recu .retour,.phrase .sources{color:var(--brique)}
+.recu .principal{background:var(--brique);color:#fff}
+.recu .secondaire,.recu .retour,.phrase .sources{text-decoration-color:rgba(163,65,43,.4)}
+.liens button:hover{text-decoration-color:var(--brique)}
+
+/* ---- Le Chronographe ouvert (index.html) : colonne unique, alignée à gauche,
+   plus de partage sphère/texte ; la flèche de retour et la signature en tête. ---- */
+.ouvert .barre{justify-content:flex-start;gap:28px}
+.ouvert .barre .retour{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:18px;color:var(--encre)}
+.ouvert .barre .retour .fleche{font-size:20px}
+.h,.v{display:block;text-align:left;max-width:640px;margin:0 auto;padding:clamp(28px,6svh,72px) clamp(20px,4vw,40px) 40px}
+.h .texte,.v>.texte{padding:0}
+.h .heure,.v .heure{font-size:22px;margin:0 0 .5em;display:block}
+.h .phrase,.v .phrase{font-size:19px;--mot:clamp(44px,8vw,68px);max-width:none;margin-top:0}
+.h .signature,.v .signature{display:none} /* la signature vit déjà dans la barre du haut */
+.h .liens,.v .liens{justify-content:flex-start;margin-top:28px}
+@media (max-width:520px){
+  .h,.v{padding:20px 24px 32px}
+  .h .heure,.v .heure{font-size:20px}
+  .h .phrase,.v .phrase{--mot:clamp(40px,13vw,56px)}
+  .liens{align-items:flex-start!important}
+}
+
+/* ---- Pages reçues (/m/…, /r/…) : même esprit, colonne alignée à gauche,
+   sans heure sur les pages individuelles de rencontre (/r/…, cf. .recu.sans-heure). ---- */
+.recu{align-items:flex-start;text-align:left;max-width:640px;margin:0 auto;padding:0 clamp(20px,4vw,40px) 36px}
+.recu .barre{max-width:none}
+.recu .heure{font-size:22px;margin-top:clamp(16px,3svh,32px)}
+.recu .phrase{text-align:left;max-width:none}
+.recu .explication{text-align:left}
+.recu .agir{align-items:flex-start}
+/* Les pages de rencontre (/r/…) n'affichent déjà pas l'heure : attribut hidden natif. */
+@media (max-width:520px){
+  .recu{padding:0 24px 28px}
+  .recu .heure{font-size:20px}
+}
