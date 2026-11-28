@@ -31,10 +31,11 @@
 <link rel="icon" href="/icones/icone-192.png" sizes="192x192">
 <link rel="preload" href="/commun/polices/ebg-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/commun/commun.css">
+<link rel="stylesheet" href="/commun/refonte.css">
 </head>
 <body>
 <main class="recu" aria-label="Le Chronographe LÀ">
-  <div class="barre"><a href="https://editionsla.com">Éditions LÀ</a><button type="button" data-propos>Qu’est-ce que c’est ?</button></div>
+  <div class="barre"><a class="retour" href="https://editionsla.com" aria-label="Retour à Éditions LÀ"><span class="fleche" aria-hidden="true">←</span></a><img class="logo" src="/commun/logo-la.png" alt="LÀ" width="357" height="240"><button type="button" data-propos>Qu’est-ce que c’est ?</button></div><p class="sous-logo">Le Chronographe</p><script>(function(){var a=document.querySelector(".barre .retour");if(!a)return;var ref=document.referrer;var y=new URLSearchParams(location.search).get("_y");var cible="https://editionsla.com";if(ref&&/^https:\/\/([a-z0-9-]+\.)?editionsla\.com\//i.test(ref)){cible=ref;}if(y){try{var u=new URL(cible);u.searchParams.set("_y",y);cible=u.toString();}catch(e){}}a.href=cible;})();</script>
   <p class="etat etiquette" data-etat>Un instant pour vous</p>
   <div class="sphere" data-sphere><img src="/commun/media/b-fixe.jpg" alt=""></div>
   <div class="change" data-bloc><time class="heure" data-heure datetime="06:22">06:22</time><div class="phrase" data-phrase><div class="contenu fragment"><p class="texte">Il a retrouvé son gant au retour. Quelqu’un l’avait posé sur une branche.</p></div></div></div>

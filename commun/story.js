@@ -7,12 +7,13 @@
    Fichier ajouté : il ne modifie ni le moteur, ni le corpus, ni le bouton « Partager cet instant ». */
 (function (global) {
   'use strict';
-  var L = 1080, H = 1920, ENCRE = '#121110', GRIS = '#58534d', SOURD = '#3f3b37';
-  var FOND = '/commun/media/halo-story.jpg';
+  /* Nouvelle charte (28 nov. 2026) : la sphère disparaît, y compris de son halo en fond de story.
+     Fond blanc, texte centré, signature discrète en bas, haut laissé libre pour le message de la personne. */
+  var L = 1080, H = 1920, ENCRE = '#1C1B19', GRIS = '#5B554C', SOURD = '#5B554C', BRIQUE = '#A3412B', FOND_BLANC = '#FFFFFF';
   // Instagram couvre environ 250 px en haut et 300 px en bas : le haut reste libre pour le message de la personne.
   var ZONE = { haut: 700, bas: 1500, signature: 1612, marge: 108 };
 
-  function police(style, taille) { return (style || 'normal') + ' 400 ' + taille + 'px "EB Garamond", Garamond, serif'; }
+  function police(style, taille, famille) { return (style || 'normal') + ' 400 ' + taille + 'px "' + (famille || 'EB Garamond') + '", Garamond, serif'; }
   // affichage seulement : espace fine insécable avant » : ; ! ? et après « (les caractères du corpus ne changent pas)
   function typo(s) { return String(s).replace(/ ([»:;!?])/g, ' $1').replace(/« /g, '« '); }
   function lignes(ctx, texte, largeur) {
@@ -27,7 +28,7 @@
     for (var k = 0; k < 14; k++) { var m = (bas + haut) / 2; if (lignes(ctx, texte, m).length > n) bas = m; else haut = m; }
     return lignes(ctx, texte, haut);
   }
-  function bloc(ctx, texte, o) { ctx.font = police(o.style, o.taille); var ls = equilibre(ctx, texte, o.largeur);
+  function bloc(ctx, texte, o) { ctx.font = police(o.style, o.taille, o.famille); var ls = equilibre(ctx, texte, o.largeur);
     return { ls: ls, o: o, h: ls.length * o.taille * o.il }; }
   function espace(ctx, t, y, taille, track, couleur) {
     ctx.font = police('normal', taille); ctx.fillStyle = couleur;
@@ -42,16 +43,24 @@
       var f = essais[k], b = [];
       if (n.etiquette) b.push({ etiq: n.etiquette, h: 34, apres: 46 * f });
       if (n.type === 'mot') {
-        var tm = 150 * f; ctx.font = police('normal', tm);
-        while (ctx.measureText(n.mot).width > larg && tm > 60) { tm -= 4; ctx.font = police('normal', tm); }
-        var mot = bloc(ctx, n.mot, { style: 'normal', taille: tm, il: 1.05, largeur: larg, couleur: ENCRE }); mot.apres = 30 * f; b.push(mot);
+        var tm = 150 * f; ctx.font = police('normal', tm, 'Spectral');
+        while (ctx.measureText(n.mot).width > larg && tm > 60) { tm -= 4; ctx.font = police('normal', tm, 'Spectral'); }
+        // le mot : Spectral, comme la phrase d'ouverture du site
+        var mot = bloc(ctx, n.mot, { style: 'normal', taille: tm, il: 1.05, largeur: larg, couleur: ENCRE, famille: 'Spectral' }); mot.apres = 30 * f; b.push(mot);
+        // nature grammaticale et définition : EB Garamond, comme la lecture du Chronographe
         if (n.grammaire) { var gr = bloc(ctx, n.grammaire, { style: 'italic', taille: Math.max(36, 42 * f), il: 1.3, largeur: larg, couleur: GRIS }); gr.apres = 44 * f; b.push(gr); }
         b.push(bloc(ctx, n.definition, { style: 'normal', taille: Math.max(40, 56 * f), il: 1.38, largeur: larg - 20, couleur: ENCRE }));
       } else {
         var t = n.lignes.join(' ');
-        b.push(bloc(ctx, t, { style: 'normal', taille: Math.max(46, (t.length < 60 ? 86 : t.length < 110 ? 72 : 64) * f), il: 1.3, largeur: larg - 30, couleur: ENCRE }));
-        // crédit exact du corpus, un peu plus grand et plus soutenu que dans la proposition
-        if (n.extrait && n.signature) { var s = bloc(ctx, n.signature, { style: 'italic', taille: Math.max(38, 44 * f), il: 1.28, largeur: larg, couleur: SOURD }); b[b.length - 1].apres = 52 * f; b.push(s); }
+        // fragment ou extrait : Spectral
+        b.push(bloc(ctx, t, { style: 'normal', taille: Math.max(46, (t.length < 60 ? 86 : t.length < 110 ? 72 : 64) * f), il: 1.3, largeur: larg - 30, couleur: ENCRE, famille: 'Spectral' }));
+        // crédit exact du corpus, en EB Garamond, un peu plus grand et plus soutenu que dans la proposition ;
+        // une story peut circuler seule, donc une seconde ligne nomme toujours la maison, pour que l'extrait
+        // reste identifiable (livre et autrice sur la première ligne, maison et année sur la seconde).
+        if (n.extrait && n.signature) {
+          var s = bloc(ctx, n.signature, { style: 'italic', taille: Math.max(38, 44 * f), il: 1.28, largeur: larg, couleur: SOURD }); b[b.length - 1].apres = 52 * f; b.push(s);
+          var maison = bloc(ctx, 'Éditions LÀ, ' + new Date().getFullYear(), { style: 'italic', taille: Math.max(36, 40 * f), il: 1.25, largeur: larg, couleur: SOURD }); s.apres = 14 * f; b.push(maison);
+        }
       }
       var h = b.reduce(function (a, x) { return a + x.h + (x.apres || 0); }, 0);
       if (h <= dispo || k === essais.length - 1) return { blocs: b, hauteur: h, echelle: f };
@@ -63,20 +72,21 @@
 
   function dessiner(n, opts) {
     opts = opts || {};
-    var polices = ['400 60px "EB Garamond"', 'italic 400 40px "EB Garamond"'];
+    var polices = ['400 60px "EB Garamond"', 'italic 400 40px "EB Garamond"', '400 60px "Spectral"'];
     var attente = document.fonts && document.fonts.load ? delai(Promise.all(polices.map(function (p) { return document.fonts.load(p); })), 4000) : Promise.resolve();
-    return Promise.all([charger(opts.fond || FOND), attente]).then(function (r) {
+    return attente.then(function () {
       var c = document.createElement('canvas'); c.width = L; c.height = H; var ctx = c.getContext('2d');
-      ctx.drawImage(r[0], 0, 0, L, H); ctx.textBaseline = 'alphabetic';
+      // fond blanc uni (plus de halo de sphère)
+      ctx.fillStyle = FOND_BLANC; ctx.fillRect(0, 0, L, H); ctx.textBaseline = 'alphabetic';
       var comp = composer(ctx, n), centre = (ZONE.haut + ZONE.bas) / 2, y = Math.max(ZONE.haut - 120, centre - comp.hauteur / 2), haut = y;
       comp.blocs.forEach(function (x) {
         if (x.etiq) { espace(ctx, x.etiq, y + 26, 28, 28 * 0.2, GRIS); y += x.h + x.apres; return; }
-        ctx.font = police(x.o.style, x.o.taille); ctx.fillStyle = x.o.couleur;
+        ctx.font = police(x.o.style, x.o.taille, x.o.famille); ctx.fillStyle = x.o.couleur;
         x.ls.forEach(function (l, i) { var base = y + i * x.o.taille * x.o.il + x.o.taille * 0.95; ctx.fillText(l, (L - ctx.measureText(l).width) / 2, base); });
         y += x.h + (x.apres || 0);
       });
-      // signature : nom en capitales espacées, adresse un peu plus grande et plus soutenue
-      espace(ctx, 'LE CHRONOGRAPHE LÀ', ZONE.signature, 34, 34 * 0.16, ENCRE);
+      // signature discrète : nom en rouge brique, capitales espacées ; adresse un peu plus grande, sourde
+      espace(ctx, 'LE CHRONOGRAPHE LÀ', ZONE.signature, 34, 34 * 0.16, BRIQUE);
       espace(ctx, 'chronographe.editionsla.com', ZONE.signature + 58, 38, 38 * 0.03, SOURD);
       return { canvas: c, mesures: { echelle: comp.echelle, haut: haut, bas: y, deborde: y > ZONE.signature - 60 } };
     });
