@@ -54,8 +54,13 @@
         var t = n.lignes.join(' ');
         // fragment ou extrait : Spectral
         b.push(bloc(ctx, t, { style: 'normal', taille: Math.max(46, (t.length < 60 ? 86 : t.length < 110 ? 72 : 64) * f), il: 1.3, largeur: larg - 30, couleur: ENCRE, famille: 'Spectral' }));
-        // crédit exact du corpus, en EB Garamond, un peu plus grand et plus soutenu que dans la proposition
-        if (n.extrait && n.signature) { var s = bloc(ctx, n.signature, { style: 'italic', taille: Math.max(38, 44 * f), il: 1.28, largeur: larg, couleur: SOURD }); b[b.length - 1].apres = 52 * f; b.push(s); }
+        // crédit exact du corpus, en EB Garamond, un peu plus grand et plus soutenu que dans la proposition ;
+        // une story peut circuler seule, donc une seconde ligne nomme toujours la maison, pour que l'extrait
+        // reste identifiable (livre et autrice sur la première ligne, maison et année sur la seconde).
+        if (n.extrait && n.signature) {
+          var s = bloc(ctx, n.signature, { style: 'italic', taille: Math.max(38, 44 * f), il: 1.28, largeur: larg, couleur: SOURD }); b[b.length - 1].apres = 52 * f; b.push(s);
+          var maison = bloc(ctx, 'Éditions LÀ, ' + new Date().getFullYear(), { style: 'italic', taille: Math.max(36, 40 * f), il: 1.25, largeur: larg, couleur: SOURD }); s.apres = 14 * f; b.push(maison);
+        }
       }
       var h = b.reduce(function (a, x) { return a + x.h + (x.apres || 0); }, 0);
       if (h <= dispo || k === essais.length - 1) return { blocs: b, hauteur: h, echelle: f };
