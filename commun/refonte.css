@@ -40,7 +40,7 @@ body{background:#FFFFFF}
 .ouvert .barre .retour,.recu .barre .retour{display:inline-flex;align-items:center;text-decoration:none;font-size:18px;color:var(--encre)}
 .ouvert .barre .retour .fleche,.recu .barre .retour .fleche{font-size:20px}
 .ouvert .barre .logo,.recu .barre .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;height:27px;width:auto}
-.ouvert .sous-logo,.recu .sous-logo{margin:2px 0 0;text-align:center;font-family:var(--serif);font-size:13px;letter-spacing:.01em;color:var(--encre)}
+.ouvert .sous-logo,.recu .sous-logo{width:100%;margin:2px 0 0;text-align:center;font-family:var(--serif);font-size:13px;letter-spacing:.01em;color:var(--encre)}
 @media (max-width:389px){
   .ouvert .barre .logo,.recu .barre .logo{height:23px}
   /* En dessous de 390px (iPhone SE/mini inclus), le libellé long
